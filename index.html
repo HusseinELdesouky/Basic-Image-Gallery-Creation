@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Basic Image Gallery</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+      padding: 0;
+      min-height: 100vh;
+      color: #2d3748;
+    }
+
+    /* Header / Cover */
+    .header {
+      background: linear-gradient(120deg, #4f46e5, #7c3aed);
+      color: white;
+      text-align: center;
+      padding: 60px 20px 40px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      max-width: 700px;
+      margin: 0 auto;
+      opacity: 0.95;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+      padding: 0 10px;
+    }
+
+    .gallery-item {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      height: auto;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+
+    .gallery-img-container {
+      width: 95%;
+      height: 300px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.4s ease;
+    }
+
+    .gallery-item:hover .gallery-img-container {
+      transform: scale(1.05);
+    }
+
+    .gallery-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-caption {
+      padding: 20px 15px 15px;
+      text-align: center;
+    }
+
+    .gallery-caption h3 {
+      font-size: 1.25rem;
+      color: #1e293b;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .gallery-caption p {
+      font-size: 0.95rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    /* Modal (Lightbox) */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+    }
+
+    .modal-content {
+      position: relative;
+      max-width: 90vw;
+      max-height: 85vh;
+      animation: zoom 0.35s;
+    }
+
+    @keyframes zoom {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-content img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+
+    .close {
+      position: absolute;
+      top: -50px;
+      right: 0;
+      color: white;
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .close:hover {
+      color: #f0abfc;
+    }
+
+    .prev, .next {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: white;
+      font-size: 2.2rem;
+      background: rgba(30, 41, 59, 0.5);
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .prev:hover, .next:hover {
+      background: rgba(30, 41, 59, 0.8);
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .prev {
+      left: 30px;
+    }
+
+    .next {
+      right: 30px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+      }
+      .header p {
+        font-size: 1rem;
+      }
+      .gallery {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+      }
+      .gallery-img-container {
+        height: 260px;
+      }
+      .prev, .next {
+        width: 50px;
+        height: 50px;
+        font-size: 1.8rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header {
+        padding: 40px 15px 35px;
+      }
+      .header h1 {
+        font-size: 1.6rem;
+      }
+      .header p {
+        font-size: 0.95rem;
+      }
+      .gallery {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+      .gallery-img-container {
+        height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header with blue background -->
+  <div class="header">
+    <h1>✨ Our Creative Gallery</h1>
+    <p>Discover stunning visuals crafted with passion and precision.</p>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <div class="gallery" id="gallery">
+      <!-- الصور سيتم إضافتها بالجافاسكربت -->
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <span class="close">&times;</span>
+    <div class="modal-content">
+      <img id="modal-img" src="" alt="Enlarged image">
+    </div>
+    <a class="prev" id="prev">&#10094;</a>
+    <a class="next" id="next">&#10095;</a>
+  </div>
+
+  <script>
+    // بيانات الصور: رابط + عنوان + وصف
+    const galleryData = [
+      {
+        src: 'https://picsum.photos/id/1/800/600',
+        title: 'Mountain Peak',
+        desc: 'Majestic mountains under golden sunlight.'
+      },
+      {
+        src: 'https://picsum.photos/id/10/800/600',
+        title: 'Ocean Waves',
+        desc: 'Calm waves meeting the endless horizon.'
+      },
+      {
+        src: 'https://picsum.photos/id/100/800/600',
+        title: 'Forest Path',
+        desc: 'A serene trail through ancient trees.'
+      },
+      {
+        src: 'https://picsum.photos/id/200/800/600',
+        title: 'Urban Skyline',
+        desc: 'Modern cityscape at dusk.'
+      },
+      {
+        src: 'https://picsum.photos/id/237/800/600',
+        title: 'Desert Dunes',
+        desc: 'Golden sands shaped by the wind.'
+      },
+      {
+        src: 'https://picsum.photos/id/300/800/600',
+        title: 'Northern Lights',
+        desc: 'Aurora dancing in the night sky.'
+      },
+      {
+        src: 'https://picsum.photos/id/400/800/600',
+        title: 'Tropical Beach',
+        desc: 'Crystal clear water and white sand.'
+      },
+      {
+        src: 'https://picsum.photos/id/500/800/600',
+        title: 'Autumn Forest',
+        desc: 'Leaves glowing in warm autumn hues.'
+      }
+    ];
+
+    const gallery = document.getElementById('gallery');
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modal-img');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const closeBtn = document.querySelector('.close');
+
+    let currentIndex = 0;
+
+    galleryData.forEach((item, index) => {
+      const itemEl = document.createElement('div');
+      itemEl.className = 'gallery-item';
+      itemEl.innerHTML = `
+        <div class="gallery-img-container">
+          <img class="gallery-img" src="${item.src}?auto=compress&cs=tinysrgb" loading="lazy" alt="${item.title}">
+        </div>
+        <div class="gallery-caption">
+          <h3>${item.title}</h3>
+          <p>${item.desc}</p>
+        </div>
+      `;
+      itemEl.addEventListener('click', () => openModal(index));
+      gallery.appendChild(itemEl);
+    });
+
+    function openModal(index) {
+      currentIndex = index;
+      modalImg.src = galleryData[currentIndex].src;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+
+    function nextImage() {
+      currentIndex = (currentIndex + 1) % galleryData.length;
+      modalImg.src = galleryData[currentIndex].src;
+    }
+
+    function prevImage() {
+      currentIndex = (currentIndex - 1 + galleryData.length) % galleryData.length;
+      modalImg.src = galleryData[currentIndex].src;
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    nextBtn.addEventListener('click', nextImage);
+    prevBtn.addEventListener('click', prevImage);
+
+    document.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('active')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowRight') nextImage();
+      if (e.key === 'ArrowLeft') prevImage();
+    });
+  </script>
+</body>
+</html>
